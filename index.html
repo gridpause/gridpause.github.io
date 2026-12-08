@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Resultados en vivo</title>
+<style>
+  :root{color-scheme:light;--page:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;
+        --grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);
+        --s1:#257de0;--s2:#f47230;--up:#006c10;--down:#b3261e}
+  @media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;
+        --ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
+        --s1:#338ced;--s2:#e76624;--up:#53c556;--down:#eb6263}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:920px;margin:0 auto;padding:28px 18px 48px}
+  h1{font-size:28px;line-height:1.15;margin:0 0 4px}
+  h2{font-size:18px;margin:36px 0 10px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .lang{font-size:13px;color:var(--ink2);white-space:nowrap;padding-top:8px}
+  .lang a{color:var(--ink2);text-decoration:none;padding:2px 4px;border-radius:4px}
+  .lang a.on{color:var(--ink);font-weight:700}
+  .lema{font-size:18px;color:var(--ink2);margin:0 0 14px}
+  .chip{display:inline-block;border:1px solid var(--border);border-radius:20px;padding:3px 12px;
+        font-size:13px;color:var(--ink2);margin:0 6px 6px 0;background:var(--surface)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
+  .tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .tile .k{font-size:13px;color:var(--ink2)}
+  .tile .v{font-size:32px;font-weight:700;line-height:1.2;margin:4px 0}
+  .tile .s{font-size:13px;color:var(--ink2)}
+  .up{color:var(--up)}.down{color:var(--down)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--ink2);margin-bottom:6px}
+  .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .plot{position:relative}
+  .plot svg{display:block;width:100%;height:300px}
+  .tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);
+       border-radius:8px;padding:8px 10px;font-size:13px;display:none;white-space:nowrap;
+       box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .tip b{font-weight:600}
+  .tip i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+  th{font-size:13px;color:var(--ink2);font-weight:600}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tw{overflow-x:auto}
+  ul{padding-left:20px;margin:8px 0}
+  li{margin:6px 0}
+  .mut{color:var(--ink2)}
+  .small{font-size:13px}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--ink2);font-size:14px}
+  .aviso{border-left:3px solid var(--axis);padding:4px 0 4px 14px;margin-top:28px}
+</style></head>
+<body><div class="wrap">
+  <div class="top">
+    <h1 id="nombre">Resultados en vivo</h1>
+    <div class="lang"><a id="l_es" href="?lang=es">ES</a>·<a id="l_en" href="?lang=en">EN</a></div>
+  </div>
+  <p class="lema" id="lema"></p>
+  <span class="chip" data-t="chip_real"></span>
+  <span class="chip" data-t="chip_ro"></span>
+  <span class="chip" id="act">…</span>
+
+  <div id="bots"><p class="mut" style="margin-top:24px" data-t="cargando"></p></div>
+
+  <h2 data-t="h_hist"></h2>
+  <div class="card tw">
+    <table>
+      <thead><tr><th data-t="th_periodo"></th><th data-t="th_par"></th><th class="n">Bot</th><th class="n" data-t="th_hold"></th><th data-t="th_que"></th></tr></thead>
+      <tbody id="ciclos"></tbody>
+    </table>
+  </div>
+
+  <h2 data-t="h_saber"></h2>
+  <div class="card"><ul data-t="saber"></ul></div>
+
+  <h2 data-t="h_datos"></h2>
+  <div class="card"><p style="margin:0" data-t="datos"></p></div>
+
+  <p class="aviso mut small" data-t="aviso"></p>
+</div>
+<script>
+const Q=new URLSearchParams(location.search);
+const K=Q.get("k")||"";
+// "" = la sirve el dashboard (API con clave); "data.json" = copia estática.
+const SRC="data.json";
+const LANG=(()=>{ const q=(Q.get("lang")||"").toLowerCase(); if(q==="es"||q==="en") return q;
+  return (navigator.language||"en").toLowerCase().startsWith("es")?"es":"en"; })();
+const TXT={
+ es:{
+  titulo:"resultados en vivo", chip_real:"Dinero real, no simulación", chip_ro:"Página de solo lectura",
+  cargando:"Cargando datos del bot…", sin_bots:"Ahora mismo no hay ningún bot con dinero real en marcha.",
+  actualizado:"Actualizado", sin_datos:"sin datos", sin_conexion:"sin conexión",
+  h_hist:"Historial completo, con las pérdidas incluidas",
+  th_periodo:"Período", th_par:"Par", th_hold:"Mantener la moneda", th_que:"Qué pasó",
+  h_saber:"Lo que conviene saber antes de fiarse de estos números",
+  saber:`<li><b>El capital es pequeño y el historial es corto.</b> Son meses, no años, y con una cuenta pequeña. Sirve para ver cómo se comporta, no para prometer nada.</li>
+      <li><b>En un mercado que cae, el bot también pierde.</b> Su trabajo es dejar de comprar a tiempo y perder menos; a veces lo logra por mucho y a veces no.</li>
+      <li><b>En una subida fuerte gana menos que quien simplemente mantiene la moneda.</b> Un grid cobra tramos pequeños; no captura un rally entero.</li>
+      <li><b>Tiene un stop de seguridad.</b> Si la cuenta cae un 20 % desde su máximo, vende todo y se detiene. Eso limita el daño, pero puede vender cerca del mínimo.</li>`,
+  h_datos:"De dónde salen los datos",
+  datos:"Los escribe el propio bot mientras opera. Cada orden y cada operación quedan en un registro encadenado (cada línea lleva la huella de la anterior, así que no se puede retocar una sin que se note), y ese registro se contrasta contra la cuenta del exchange. Esta página no muestra órdenes ni niveles de compra: solo resultados.",
+  aviso:"Rentabilidades pasadas no garantizan rentabilidades futuras. Operar con criptoactivos implica riesgo elevado y se puede perder todo el dinero invertido. Esto es un programa informático: no es asesoramiento financiero ni una recomendación de inversión. Cada usuario opera en su propia cuenta y decide por sí mismo.",
+  desde:(f,d)=>"desde el "+f+(d!=null?" ("+d+" días)":""),
+  estado:"Estado ahora", operando:"operando", detenido:"detenido",
+  pausa:"compras en pausa (defensa activa)", activas:"compras activas", capital:"capital en juego",
+  t_bot:"Resultado del bot", t_bot_s:"sobre el capital aportado",
+  t_hold:c=>"Mantener "+c+" en el mismo período",
+  t_dif:(n,arriba)=>"el bot va "+n+" puntos por "+(arriba?"encima":"debajo"),
+  t_cobrado:"Ganancia ya cobrada", t_ops:n=>n+" operaciones cerradas",
+  t_abierto:"Resultado aún abierto", t_abierto_s:"compras que esperan su venta",
+  t_caida:"Caída desde su máximo", t_peor:"peor punto reciente",
+  h_graf:"El bot frente a mantener la moneda", hold:c=>"Mantener "+c,
+  base_ini:"inicio del ciclo", base_win:"primer punto del gráfico", por_hora:"un punto por hora",
+  aria:"Evolución del bot y de la moneda, base 100",
+  ver_tabla:"Ver los datos en tabla (un cierre por día)", dia:"Día",
+  moneda:"Moneda", moneda_c:"Mon.", poco:"Aún no hay historial suficiente",
+  hoy:"hoy", en_curso:"en curso", cerrado:"cerrado", abierto_nota:"Ciclo abierto: el resultado cambia cada hora."
+ },
+ en:{
+  titulo:"live results", chip_real:"Real money, not a simulation", chip_ro:"Read-only page",
+  cargando:"Loading bot data…", sin_bots:"No bot is running with real money right now.",
+  actualizado:"Updated", sin_datos:"no data", sin_conexion:"offline",
+  h_hist:"Full track record, losses included",
+  th_periodo:"Period", th_par:"Pair", th_hold:"Holding the coin", th_que:"What happened",
+  h_saber:"What you should know before trusting these numbers",
+  saber:`<li><b>The capital is small and the track record is short.</b> It is months, not years, on a small account. It shows how the bot behaves; it promises nothing.</li>
+      <li><b>In a falling market, the bot loses money too.</b> Its job is to stop buying in time and lose less; sometimes it does so by a wide margin and sometimes it doesn't.</li>
+      <li><b>In a strong rally it earns less than simply holding the coin.</b> A grid collects small moves; it does not capture a whole rally.</li>
+      <li><b>It has a safety stop.</b> If the account falls 20% from its peak, it sells everything and shuts down. That limits the damage, but it can sell near the bottom.</li>`,
+  h_datos:"Where the data comes from",
+  datos:"The bot writes it itself while it trades. Every order and every trade goes into a chained log (each line carries the fingerprint of the previous one, so no line can be altered without it showing), and that log is checked against the exchange account. This page does not show orders or buy levels: only results.",
+  aviso:"Past performance does not guarantee future results. Trading cryptoassets carries high risk and you can lose all the money you invest. This is a piece of software: it is not financial advice or an investment recommendation. Each user trades in their own account and makes their own decisions.",
+  desde:(f,d)=>"since "+f+(d!=null?" ("+d+" days)":""),
+  estado:"Status now", operando:"running", detenido:"stopped",
+  pausa:"buying paused (defense active)", activas:"buying active", capital:"capital at stake",
+  t_bot:"Bot result", t_bot_s:"on the capital put in",
+  t_hold:c=>"Holding "+c+" over the same period",
+  t_dif:(n,arriba)=>"the bot is "+n+" points "+(arriba?"ahead":"behind"),
+  t_cobrado:"Profit already banked", t_ops:n=>n+" closed trades",
+  t_abierto:"Result still open", t_abierto_s:"buys waiting to be sold",
+  t_caida:"Drop from its peak", t_peor:"worst recent point",
+  h_graf:"The bot vs. holding the coin", hold:c=>"Holding "+c,
+  base_ini:"start of the cycle", base_win:"first point on the chart", por_hora:"one point per hour",
+  aria:"Bot and coin over time, base 100",
+  ver_tabla:"See the data as a table (one close per day)", dia:"Day",
+  moneda:"Coin", moneda_c:"Coin", poco:"Not enough history yet",
+  hoy:"today", en_curso:"ongoing", cerrado:"closed", abierto_nota:"Open cycle: the result changes every hour."
+ }
+};
+const T=TXT[LANG];
+const MES=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const el=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Los textos de vitrina.json pueden venir como "texto" o como {es:..., en:...}.
+const tr=v=>(v&&typeof v==="object")?(v[LANG]||v.es||v.en||""):(v==null?"":v);
+const num=(n,d=1)=>Number(n).toLocaleString(LANG,{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(n,d=1)=>n==null?"–":(n>0?"+":n<0?"−":"")+num(Math.abs(n),d)+(LANG==="es"?" %":"%");
+const cls=n=>n==null?"":(n>0?"up":n<0?"down":"");
+// Fechas: 08/12/2026 en español; "8 Dec 2026" en inglés (sin ambigüedad día/mes).
+const fecha=s=>{ if(!s) return ""; const p=String(s).slice(0,10).split("-");
+  return LANG==="es"?p[2]+"/"+p[1]+"/"+p[0]:(+p[2])+" "+MES[p[1]-1]+" "+p[0]; };
+const fechaC=s=>{ const p=String(s).slice(0,10).split("-");
+  return LANG==="es"?p[2]+"/"+p[1]:(+p[2])+" "+MES[p[1]-1]; };
+
+document.documentElement.lang=LANG;
+document.querySelectorAll("[data-t]").forEach(n=>{ n.innerHTML=T[n.dataset.t]; });
+["es","en"].forEach(l=>{ const a=el("l_"+l), u=new URL(location.href); u.searchParams.set("lang",l);
+  a.href=u.pathname+u.search; if(l===LANG) a.className="on"; });
+
+function tile(k,v,s,c){ return `<div class="tile"><div class="k">${k}</div><div class="v ${c||""}">${v}</div><div class="s">${s||""}</div></div>`; }
+
+function renderBot(b,i){
+  const coin=esc((b.par||"").split("/")[0]);
+  const dif=(b.moneda_pct==null)?null:(b.bot_pct-b.moneda_pct);
+  const cap=tr(b.capital_aprox);
+  let h=`<h2>${esc(b.par)} · ${T.desde(fecha(b.inicio),b.dias)}</h2>`;
+  h+=`<p class="mut small" style="margin:0">${T.estado}: ${b.operando?T.operando:T.detenido} · ${b.compras_en_pausa?T.pausa:T.activas}${cap?" · "+T.capital+": "+esc(cap):""}</p>`;
+  h+=`<div class="tiles">`;
+  h+=tile(T.t_bot,pct(b.bot_pct),T.t_bot_s,cls(b.bot_pct));
+  if(b.moneda_pct!=null) h+=tile(T.t_hold(coin),pct(b.moneda_pct),T.t_dif(num(Math.abs(dif)),dif>=0),cls(b.moneda_pct));
+  h+=tile(T.t_cobrado,pct(b.cobrado_pct),T.t_ops(b.operaciones),cls(b.cobrado_pct));
+  h+=tile(T.t_abierto,pct(b.abierto_pct),T.t_abierto_s,cls(b.abierto_pct));
+  h+=tile(T.t_caida,pct(-Math.abs(b.caida_desde_maximo_pct)),
+      b.peor_punto_pct!=null?(T.t_peor+": "+pct(b.peor_punto_pct)):"");
+  h+=`</div>`;
+  h+=`<h2>${T.h_graf}</h2><div class="card">
+      <div class="legend"><span><i style="background:var(--s1)"></i>Bot</span><span><i style="background:var(--s2)"></i>${T.hold(coin)}</span>
+      <span class="small">Base 100 = ${b.moneda_indexada_al_inicio?T.base_ini:T.base_win} · ${T.por_hora}</span></div>
+      <div class="plot"><svg id="svg${i}" role="img" aria-label="${T.aria}"></svg><div class="tip" id="tip${i}"></div></div>
+      <details><summary>${T.ver_tabla}</summary><div class="tw"><table>
+      <thead><tr><th>${T.dia}</th><th class="n">Bot</th><th class="n">${T.hold(coin)}</th></tr></thead><tbody id="tb${i}"></tbody></table></div></details>
+      </div>`;
+  return h;
+}
+
+function draw(svg,tip,serie){
+  // Ancho real en píxeles: así el texto no se achica en el móvil.
+  const W=Math.max(300,Math.round(svg.getBoundingClientRect().width)||880);
+  const H=300,L=40,R=W<500?92:118,T0=14,B=30,CADA=W<500?8:4;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const pts=serie.filter(p=>p[1]!=null);
+  if(pts.length<2){ svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--ink2)" font-size="14">${T.poco}</text>`; return; }
+  const vals=[]; pts.forEach(p=>{vals.push(p[1]); if(p[2]!=null) vals.push(p[2]);}); vals.push(100);
+  let lo=Math.min(...vals), hi=Math.max(...vals); const pad=(hi-lo)*0.08||1; lo-=pad; hi+=pad;
+  const X=i=>L+(W-L-R)*i/(pts.length-1), Y=v=>T0+(H-T0-B)*(1-(v-lo)/(hi-lo));
+  let g="";
+  const step=(hi-lo)>40?10:(hi-lo)>16?5:(hi-lo)>8?2:1;
+  for(let v=Math.ceil(lo/step)*step; v<=hi; v+=step){
+    g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===100?"var(--axis)":"var(--grid)"}" stroke-width="1"/>`;
+    g+=`<text x="${L-8}" y="${Y(v)+4}" text-anchor="end" fill="var(--ink2)" font-size="12">${v}</text>`;
+  }
+  let last="";
+  pts.forEach((p,i)=>{ const d=p[0].slice(0,10);
+    if(d!==last && p[0].slice(11,13)==="00" && (new Date(d+"T00:00:00Z").getUTCDate()%CADA===1)){
+      g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" fill="var(--ink2)" font-size="12">${fechaC(d)}</text>`; }
+    last=d; });
+  const path=k=>pts.map((p,i)=>p[k]==null?"":(i?"L":"M")+X(i).toFixed(1)+" "+Y(p[k]).toFixed(1)).join(" ");
+  g+=`<path d="${path(2)}" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>`;
+  g+=`<path d="${path(1)}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>`;
+  const e=pts[pts.length-1], ex=X(pts.length-1);
+  let y1=Y(e[1]), y2=e[2]!=null?Y(e[2]):null;
+  if(y2!=null && Math.abs(y1-y2)<16){ if(y1<y2){y1-=8;y2+=8;}else{y1+=8;y2-=8;} }
+  g+=`<circle cx="${ex}" cy="${Y(e[1])}" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+  g+=`<text x="${ex+9}" y="${y1+4}" fill="var(--ink)" font-size="13">Bot ${num(e[1])}</text>`;
+  if(y2!=null){ g+=`<circle cx="${ex}" cy="${Y(e[2])}" r="4" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/>`;
+    g+=`<text x="${ex+9}" y="${y2+4}" fill="var(--ink)" font-size="13">${W<500?T.moneda_c:T.moneda} ${num(e[2])}</text>`; }
+  g+=`<line id="cx" y1="${T0}" y2="${H-B}" stroke="var(--axis)" stroke-width="1" style="display:none"/>`;
+  g+=`<rect x="${L}" y="${T0}" width="${W-L-R}" height="${H-T0-B}" fill="transparent" id="hit"/>`;
+  svg.innerHTML=g;
+  const cx=svg.querySelector("#cx"), hit=svg.querySelector("#hit");
+  const mv=ev=>{ const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)/r.width*W;
+    let i=Math.round((px-L)/(W-L-R)*(pts.length-1)); i=Math.max(0,Math.min(pts.length-1,i)); const p=pts[i];
+    cx.setAttribute("x1",X(i)); cx.setAttribute("x2",X(i)); cx.style.display="";
+    tip.innerHTML=`<div class="mut">${fechaC(p[0])} ${p[0].slice(11,16)} UTC</div>`+
+      `<div><i style="background:var(--s1)"></i>Bot <b>${num(p[1])}</b></div>`+
+      (p[2]!=null?`<div><i style="background:var(--s2)"></i>${T.moneda} <b>${num(p[2])}</b></div>`:"");
+    tip.style.display="block";
+    const tx=(X(i)/W)*r.width; tip.style.left=Math.min(r.width-tip.offsetWidth-4,Math.max(4,tx+12))+"px"; tip.style.top="8px"; };
+  hit.addEventListener("mousemove",mv); hit.addEventListener("touchmove",e2=>mv(e2.touches[0]),{passive:true});
+  hit.addEventListener("mouseleave",()=>{tip.style.display="none";cx.style.display="none";});
+}
+
+function tabla(tb,serie){
+  const dias=new Map(); serie.forEach(p=>dias.set(p[0].slice(0,10),p));
+  tb.innerHTML=[...dias.entries()].reverse().map(([d,p])=>
+    `<tr><td>${fecha(d)}</td><td class="n">${num(p[1])}</td><td class="n">${p[2]!=null?num(p[2]):"–"}</td></tr>`).join("");
+}
+
+async function tick(){
+  try{
+    const url=SRC?(SRC+"?t="+Date.now()):("/api/vitrina?k="+encodeURIComponent(K));
+    const r=await fetch(url,{cache:"no-store"}); if(!r.ok) throw 0;
+    const d=await r.json();
+    el("nombre").textContent=d.nombre; document.title=d.nombre+" · "+T.titulo; el("lema").textContent=tr(d.lema);
+    const bots=d.bots||[];
+    el("bots").innerHTML=bots.length?bots.map(renderBot).join(""):`<p class="mut" style="margin-top:24px">${T.sin_bots}</p>`;
+    bots.forEach((b,i)=>{ draw(el("svg"+i),el("tip"+i),b.serie||[]); tabla(el("tb"+i),b.serie||[]); });
+    const a=bots[0]&&bots[0].actualizado; el("act").textContent=a?(T.actualizado+" "+fecha(a)+" "+a.slice(11,16)+" UTC"):T.sin_datos;
+    let rows=bots.map(b=>`<tr><td>${fecha(b.inicio)} – ${T.hoy}<br><span class="mut small">${T.en_curso}</span></td><td>${esc(b.par)}</td>
+      <td class="n ${cls(b.bot_pct)}">${pct(b.bot_pct)}</td><td class="n ${cls(b.moneda_pct)}">${pct(b.moneda_pct)}</td>
+      <td>${T.abierto_nota}</td></tr>`).join("");
+    rows+=(d.ciclos||[]).map(c=>`<tr><td>${esc(tr(c.periodo))}<br><span class="mut small">${T.cerrado}</span></td><td>${esc(c.par)}</td>
+      <td class="n ${cls(c.bot_pct)}">${pct(c.bot_pct)}</td><td class="n ${cls(c.hold_pct)}">${pct(c.hold_pct)}</td><td>${esc(tr(c.nota))}</td></tr>`).join("");
+    el("ciclos").innerHTML=rows;
+  }catch(e){ el("act").textContent=T.sin_conexion; }
+}
+tick(); setInterval(tick,300000);
+let RZ=0; addEventListener("resize",()=>{ clearTimeout(RZ); RZ=setTimeout(tick,300); });
+</script>
+</body></html>
