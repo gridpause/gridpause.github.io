@@ -50,6 +50,21 @@
   details{margin-top:10px}
   summary{cursor:pointer;color:var(--ink2);font-size:14px}
   .aviso{border-left:3px solid var(--axis);padding:4px 0 4px 14px;margin-top:28px}
+  li::marker{color:var(--ink2)}
+  /* En el móvil la tabla del historial no cabe: cada ciclo pasa a ser una ficha. */
+  @media(max-width:640px){
+    table.hist thead{display:none}
+    table.hist tr{display:block;padding:14px 0;border-bottom:1px solid var(--grid)}
+    table.hist tr:first-child{padding-top:0}
+    table.hist tr:last-child{border-bottom:0;padding-bottom:0}
+    table.hist td{display:block;border:0;padding:3px 0;white-space:normal;text-align:left}
+    table.hist td.p{font-weight:600;margin-bottom:4px}
+    table.hist td.p .small{font-weight:400}
+    table.hist td.kv{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+    table.hist td.kv::before{content:attr(data-l);color:var(--ink2);font-weight:400}
+    table.hist td.kv.n{font-weight:600}
+    table.hist td.q{margin-top:8px;font-size:14px;color:var(--ink2)}
+  }
 </style></head>
 <body><div class="wrap">
   <div class="top">
@@ -65,7 +80,7 @@
 
   <h2 data-t="h_hist"></h2>
   <div class="card tw">
-    <table>
+    <table class="hist">
       <thead><tr><th data-t="th_periodo"></th><th data-t="th_par"></th><th class="n">Bot</th><th class="n" data-t="th_hold"></th><th data-t="th_que"></th></tr></thead>
       <tbody id="ciclos"></tbody>
     </table>
@@ -197,7 +212,7 @@ function renderBot(b,i){
 function draw(svg,tip,serie){
   // Ancho real en píxeles: así el texto no se achica en el móvil.
   const W=Math.max(300,Math.round(svg.getBoundingClientRect().width)||880);
-  const H=300,L=40,R=W<500?92:118,T0=14,B=30,CADA=W<500?8:4;
+  const H=300,L=40,R=W<500?92:118,T0=14,B=30,CADA=W<500?4:8;
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
   const pts=serie.filter(p=>p[1]!=null);
   if(pts.length<2){ svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--ink2)" font-size="14">${T.poco}</text>`; return; }
@@ -210,11 +225,12 @@ function draw(svg,tip,serie){
     g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===100?"var(--axis)":"var(--grid)"}" stroke-width="1"/>`;
     g+=`<text x="${L-8}" y="${Y(v)+4}" text-anchor="end" fill="var(--ink2)" font-size="12">${v}</text>`;
   }
-  let last="";
-  pts.forEach((p,i)=>{ const d=p[0].slice(0,10);
-    if(d!==last && p[0].slice(11,13)==="00" && (new Date(d+"T00:00:00Z").getUTCDate()%CADA===1)){
-      g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" fill="var(--ink2)" font-size="12">${fechaC(d)}</text>`; }
-    last=d; });
+  const ds=[]; let last="";
+  pts.forEach((p,i)=>{ const d=p[0].slice(0,10); if(d!==last){ if(i>0) ds.push([i,d]); last=d; } });
+  const N=Math.max(1,Math.ceil(ds.length/CADA));
+  ds.forEach((x,j)=>{ if(j%N===0){
+    g+=`<line x1="${X(x[0])}" x2="${X(x[0])}" y1="${H-B}" y2="${H-B+4}" stroke="var(--axis)" stroke-width="1"/>`;
+    g+=`<text x="${X(x[0])}" y="${H-8}" text-anchor="middle" fill="var(--ink2)" font-size="12">${fechaC(x[1])}</text>`; } });
   const path=k=>pts.map((p,i)=>p[k]==null?"":(i?"L":"M")+X(i).toFixed(1)+" "+Y(p[k]).toFixed(1)).join(" ");
   g+=`<path d="${path(2)}" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>`;
   g+=`<path d="${path(1)}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>`;
@@ -257,11 +273,12 @@ async function tick(){
     el("bots").innerHTML=bots.length?bots.map(renderBot).join(""):`<p class="mut" style="margin-top:24px">${T.sin_bots}</p>`;
     bots.forEach((b,i)=>{ draw(el("svg"+i),el("tip"+i),b.serie||[]); tabla(el("tb"+i),b.serie||[]); });
     const a=bots[0]&&bots[0].actualizado; el("act").textContent=a?(T.actualizado+" "+fecha(a)+" "+a.slice(11,16)+" UTC"):T.sin_datos;
-    let rows=bots.map(b=>`<tr><td>${fecha(b.inicio)} – ${T.hoy}<br><span class="mut small">${T.en_curso}</span></td><td>${esc(b.par)}</td>
-      <td class="n ${cls(b.bot_pct)}">${pct(b.bot_pct)}</td><td class="n ${cls(b.moneda_pct)}">${pct(b.moneda_pct)}</td>
-      <td>${T.abierto_nota}</td></tr>`).join("");
-    rows+=(d.ciclos||[]).map(c=>`<tr><td>${esc(tr(c.periodo))}<br><span class="mut small">${T.cerrado}</span></td><td>${esc(c.par)}</td>
-      <td class="n ${cls(c.bot_pct)}">${pct(c.bot_pct)}</td><td class="n ${cls(c.hold_pct)}">${pct(c.hold_pct)}</td><td>${esc(tr(c.nota))}</td></tr>`).join("");
+    const fila=(per,estado,par,bp,hp,nota)=>`<tr><td class="p">${per}<br><span class="mut small">${estado}</span></td>
+      <td class="kv" data-l="${T.th_par}">${esc(par)}</td>
+      <td class="kv n ${cls(bp)}" data-l="Bot">${pct(bp)}</td><td class="kv n ${cls(hp)}" data-l="${T.th_hold}">${pct(hp)}</td>
+      <td class="q">${nota}</td></tr>`;
+    let rows=bots.map(b=>fila(fecha(b.inicio)+" – "+T.hoy,T.en_curso,b.par,b.bot_pct,b.moneda_pct,T.abierto_nota)).join("");
+    rows+=(d.ciclos||[]).map(c=>fila(esc(tr(c.periodo)),T.cerrado,c.par,c.bot_pct,c.hold_pct,esc(tr(c.nota)))).join("");
     el("ciclos").innerHTML=rows;
   }catch(e){ el("act").textContent=T.sin_conexion; }
 }
