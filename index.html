@@ -51,6 +51,9 @@
   summary{cursor:pointer;color:var(--ink2);font-size:14px}
   .aviso{border-left:3px solid var(--axis);padding:4px 0 4px 14px;margin-top:28px}
   li::marker{color:var(--ink2)}
+  .btn{display:inline-block;background:#1b64be;color:#fff;padding:10px 16px;border-radius:8px;
+       text-decoration:none;font-weight:600;margin:10px 12px 0 0}
+  .card a.sec{color:var(--ink2);font-size:14px}
   /* En el móvil la tabla del historial no cabe: cada ciclo pasa a ser una ficha. */
   @media(max-width:640px){
     table.hist thead{display:none}
@@ -92,6 +95,8 @@
   <h2 data-t="h_datos"></h2>
   <div class="card"><p style="margin:0" data-t="datos"></p></div>
 
+  <div id="contacto"></div>
+
   <p class="aviso mut small" data-t="aviso"></p>
 </div>
 <script>
@@ -130,7 +135,9 @@ const TXT={
   aria:"Evolución del bot y de la moneda, base 100",
   ver_tabla:"Ver los datos en tabla (un cierre por día)", dia:"Día",
   moneda:"Moneda", moneda_c:"Mon.", poco:"Aún no hay historial suficiente",
-  hoy:"hoy", en_curso:"en curso", cerrado:"cerrado", abierto_nota:"Ciclo abierto: el resultado cambia cada hora."
+  hoy:"hoy", en_curso:"en curso", cerrado:"cerrado", abierto_nota:"Ciclo abierto: el resultado cambia cada hora.",
+  c_h:"¿Tienes preguntas?", c_txt:"Escríbenos por Telegram. Responde una persona. No damos recomendaciones de inversión.",
+  c_btn:"Escribir a GridPause", c_canal:"o sigue el canal"
  },
  en:{
   titulo:"live results", chip_real:"Real money, not a simulation", chip_ro:"Read-only page",
@@ -160,7 +167,9 @@ const TXT={
   aria:"Bot and coin over time, base 100",
   ver_tabla:"See the data as a table (one close per day)", dia:"Day",
   moneda:"Coin", moneda_c:"Coin", poco:"Not enough history yet",
-  hoy:"today", en_curso:"ongoing", cerrado:"closed", abierto_nota:"Open cycle: the result changes every hour."
+  hoy:"today", en_curso:"ongoing", cerrado:"closed", abierto_nota:"Open cycle: the result changes every hour.",
+  c_h:"Questions?", c_txt:"Message us on Telegram. A person answers. We do not give investment recommendations. The channel is in Spanish for now.",
+  c_btn:"Message GridPause", c_canal:"or follow the channel"
  }
 };
 const T=TXT[LANG];
@@ -280,6 +289,10 @@ async function tick(){
     let rows=bots.map(b=>fila(fecha(b.inicio)+" – "+T.hoy,T.en_curso,b.par,b.bot_pct,b.moneda_pct,T.abierto_nota)).join("");
     rows+=(d.ciclos||[]).map(c=>fila(esc(tr(c.periodo)),T.cerrado,c.par,c.bot_pct,c.hold_pct,esc(tr(c.nota)))).join("");
     el("ciclos").innerHTML=rows;
+    // Contacto: solo enlaces https (vienen de vitrina.json, no del bot).
+    const c=d.contacto||{}, ok=u=>typeof u==="string"&&/^https:\/\//.test(u);
+    el("contacto").innerHTML=ok(c.url)?`<h2>${T.c_h}</h2><div class="card"><p style="margin:0">${T.c_txt}</p>
+      <a class="btn" href="${esc(c.url)}" rel="noopener">${T.c_btn}</a>${ok(c.canal)?`<a class="sec" href="${esc(c.canal)}" rel="noopener">${T.c_canal}</a>`:""}</div>`:"";
   }catch(e){ el("act").textContent=T.sin_conexion; }
 }
 tick(); setInterval(tick,300000);
