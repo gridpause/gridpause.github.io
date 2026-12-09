@@ -57,7 +57,7 @@
   li::marker{color:var(--ink2)}
   .btn{display:inline-block;background:#1b64be;color:#fff;padding:10px 16px;border-radius:8px;
        text-decoration:none;font-weight:600;margin:10px 12px 0 0}
-  .card a.sec{color:var(--ink2);font-size:14px}
+  .card a.sec{color:var(--ink2);font-size:14px;margin-right:16px;display:inline-block;margin-top:10px}
   /* En el móvil la tabla del historial no cabe: cada ciclo pasa a ser una ficha. */
   @media(max-width:640px){
     table.hist thead{display:none}
@@ -141,7 +141,7 @@ const TXT={
   moneda:"Moneda", moneda_c:"Mon.", poco:"Aún no hay historial suficiente",
   hoy:"hoy", en_curso:"en curso", cerrado:"cerrado", abierto_nota:"Ciclo abierto: el resultado cambia cada hora.",
   c_h:"¿Tienes preguntas?", c_txt:"Escríbenos por Telegram. Responde una persona. No damos recomendaciones de inversión.",
-  c_btn:"Escribir a GridPause", c_canal:"o sigue el canal"
+  c_btn:"Escribir a GridPause", c_canal:"o sigue el canal", c_video:"Resumen semanal en vídeo"
  },
  en:{
   titulo:"live results", chip_real:"Real money, not a simulation", chip_ro:"Read-only page",
@@ -173,7 +173,7 @@ const TXT={
   moneda:"Coin", moneda_c:"Coin", poco:"Not enough history yet",
   hoy:"today", en_curso:"ongoing", cerrado:"closed", abierto_nota:"Open cycle: the result changes every hour.",
   c_h:"Questions?", c_txt:"Message us on Telegram. A person answers. We do not give investment recommendations. The channel is in Spanish for now.",
-  c_btn:"Message GridPause", c_canal:"or follow the channel"
+  c_btn:"Message GridPause", c_canal:"or follow the channel", c_video:"Weekly video recap (in Spanish)"
  }
 };
 const T=TXT[LANG];
@@ -296,7 +296,7 @@ async function tick(){
     // Contacto: solo enlaces https (vienen de vitrina.json, no del bot).
     const c=d.contacto||{}, ok=u=>typeof u==="string"&&/^https:\/\//.test(u);
     el("contacto").innerHTML=ok(c.url)?`<h2>${T.c_h}</h2><div class="card"><p style="margin:0">${T.c_txt}</p>
-      <a class="btn" href="${esc(c.url)}" rel="noopener">${T.c_btn}</a>${ok(c.canal)?`<a class="sec" href="${esc(c.canal)}" rel="noopener">${T.c_canal}</a>`:""}</div>`:"";
+      <a class="btn" href="${esc(c.url)}" rel="noopener">${T.c_btn}</a>${ok(c.canal)?`<a class="sec" href="${esc(c.canal)}" rel="noopener">${T.c_canal}</a>`:""}${ok(c.video)?`<a class="sec" href="${esc(c.video)}" rel="noopener">${T.c_video}</a>`:""}</div>`:"";
   }catch(e){ el("act").textContent=T.sin_conexion; }
 }
 tick(); setInterval(tick,300000);
