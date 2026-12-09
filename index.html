@@ -3,6 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Resultados en vivo</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAwFBMVEX////+/v79/f38/f38/Pz7+/zv7/DMztJdsqwnsKInrJ8mqZwmppompZn+WFP4VVH3VVHzVFDvU1DtU1DnUU9zd4OMWGDRS0zNSkvMSksmpJgkmJAea2wdYWRIUmBsP0osMUIYQUsZIjQXIDIXHjEWHjEWHjAWHC8UIzUVHTAUHS8THTATHS8UHC8THC8VGy4UGy4TGy8TGy4SGi4SGSwSFCgSEicPGCwJGC0MFCgIEyYSESYIESUGDiIEDCECCh6F0vcDAAADhklEQVR42u2YaXOiQBCGATk2ERNjROKxUyOHkU0GZwEzYjj+/7/a4ZiIJlZkhf2wxVsl5ad+7O5xul84r2VxHaADdIAO0AE6QAfoAP8/wH1tGRBs2wUE6+Wr3yLg5f3nzXL72iZgcbN8ux6AnJVtrxwHfQvAuDYA2bZH9jFVFBLPtuwjwNviqETY93E9gGOTJAkgyAVhEKfxoaeu52c9ePfptyI+MQyCawCQHSVQUxSZyyXIiqIBgxHcwF17NAN3HQQlgUynpEYGdhiDMrhAxRcYEDll/PV8Pp+ps/ls8eIXBXoej5+/KNIZgBlDhQYURRaa5wVREhggO6JqX1X7fbXswzO2dN3CzxcCrATIHC+WwQ+qAmYDVVUHs9sMgL3djug62e08fAnATIDISdxnHQHUTIMMgH0MIRyP6QOfVukrgB2DHi+woIKUSxTOAza7yd3wfjS6H95NdptvAYhAmWPxhUqZjntwAPzyPH34+DgaPT4O9Qt6YCfKR31EjlN+aJnyI3UWMB3S+JQwnH4PWEUgi1vGVwBJ0iRN09gEmnIW8MQAT98DKgn0OIXEyMq18qPUNALvagAKaQd49vv3gWGXskwDIRtdDbASrawQz0twj+JjEXQ9gFWIJpAgAxwL5oTrSqSUZ1TitDgEJ381LbGvA6DAZH8CngPhHvSk3kFS73oAMcoe85wEyR5w1QtJbCADAv8VgCIgLZEgHsZBI4CAlYh2AkQnTW4AQFOonKKEADlXg4DDTSHQiwIh0zQNAhoEWKnGriIaLjX8IPgdNQlw9pCNSl6QQYqazoASFL68rnlO1pwkjVPYJIAOzI95QFORlWzaNAnwnOgw0VguzQKyiSAezXyxUYBnxXQr+mpr4US+AhgM1EG+F9UGZHsRvVI/712CVMmgf9sf0M/N3wC+3BzzOknF2C9203mffhb57lsXUOy+0snuKyhaMdAywrY0INt8962ztpSdXkVxZXuXZLoewSANmdFx3RKQJ4CfHorF6+EJX2xAVqswiRHzH0aYJKFnOScmsLBQmEzv7u9GI/qYEny5hXIs2w+Zg6LrkXPOo212cDKZjMf0AS/YTS/zgJ67XS7Wpb3BOypdz564OSPuBm/MPnkbakDGY2pANo2+q3hxKx6znoWqLQrQ9ZYB7WaQHdVpLZ9cPwXs+W0CMnuJu3d2HaADdIAO0AE6QAdoDfAHaBgtdUKwjUoAAAAASUVORK5CYII=">
 <style>
   :root{color-scheme:light;--page:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;
         --grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);
@@ -16,10 +17,13 @@
   h1{font-size:28px;line-height:1.15;margin:0 0 4px}
   h2{font-size:18px;margin:36px 0 10px}
   .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .marca{display:flex;align-items:center;gap:12px}
+  .marca img{width:44px;height:44px;border-radius:50%;flex:none}
+  .marca h1{margin:0}
   .lang{font-size:13px;color:var(--ink2);white-space:nowrap;padding-top:8px}
   .lang a{color:var(--ink2);text-decoration:none;padding:2px 4px;border-radius:4px}
   .lang a.on{color:var(--ink);font-weight:700}
-  .lema{font-size:18px;color:var(--ink2);margin:0 0 14px}
+  .lema{font-size:18px;color:var(--ink2);margin:8px 0 14px}
   .chip{display:inline-block;border:1px solid var(--border);border-radius:20px;padding:3px 12px;
         font-size:13px;color:var(--ink2);margin:0 6px 6px 0;background:var(--surface)}
   .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
@@ -71,7 +75,7 @@
 </style></head>
 <body><div class="wrap">
   <div class="top">
-    <h1 id="nombre">Resultados en vivo</h1>
+    <div class="marca"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAwFBMVEX////+/v79/f38/f38/Pz7+/zv7/DMztJdsqwnsKInrJ8mqZwmppompZn+WFP4VVH3VVHzVFDvU1DtU1DnUU9zd4OMWGDRS0zNSkvMSksmpJgkmJAea2wdYWRIUmBsP0osMUIYQUsZIjQXIDIXHjEWHjEWHjAWHC8UIzUVHTAUHS8THTATHS8UHC8THC8VGy4UGy4TGy8TGy4SGi4SGSwSFCgSEicPGCwJGC0MFCgIEyYSESYIESUGDiIEDCECCh6F0vcDAAADhklEQVR42u2YaXOiQBCGATk2ERNjROKxUyOHkU0GZwEzYjj+/7/a4ZiIJlZkhf2wxVsl5ad+7O5xul84r2VxHaADdIAO0AE6QAfoAP8/wH1tGRBs2wUE6+Wr3yLg5f3nzXL72iZgcbN8ux6AnJVtrxwHfQvAuDYA2bZH9jFVFBLPtuwjwNviqETY93E9gGOTJAkgyAVhEKfxoaeu52c9ePfptyI+MQyCawCQHSVQUxSZyyXIiqIBgxHcwF17NAN3HQQlgUynpEYGdhiDMrhAxRcYEDll/PV8Pp+ps/ls8eIXBXoej5+/KNIZgBlDhQYURRaa5wVREhggO6JqX1X7fbXswzO2dN3CzxcCrATIHC+WwQ+qAmYDVVUHs9sMgL3djug62e08fAnATIDISdxnHQHUTIMMgH0MIRyP6QOfVukrgB2DHi+woIKUSxTOAza7yd3wfjS6H95NdptvAYhAmWPxhUqZjntwAPzyPH34+DgaPT4O9Qt6YCfKR31EjlN+aJnyI3UWMB3S+JQwnH4PWEUgi1vGVwBJ0iRN09gEmnIW8MQAT98DKgn0OIXEyMq18qPUNALvagAKaQd49vv3gWGXskwDIRtdDbASrawQz0twj+JjEXQ9gFWIJpAgAxwL5oTrSqSUZ1TitDgEJ381LbGvA6DAZH8CngPhHvSk3kFS73oAMcoe85wEyR5w1QtJbCADAv8VgCIgLZEgHsZBI4CAlYh2AkQnTW4AQFOonKKEADlXg4DDTSHQiwIh0zQNAhoEWKnGriIaLjX8IPgdNQlw9pCNSl6QQYqazoASFL68rnlO1pwkjVPYJIAOzI95QFORlWzaNAnwnOgw0VguzQKyiSAezXyxUYBnxXQr+mpr4US+AhgM1EG+F9UGZHsRvVI/712CVMmgf9sf0M/N3wC+3BzzOknF2C9203mffhb57lsXUOy+0snuKyhaMdAywrY0INt8962ztpSdXkVxZXuXZLoewSANmdFx3RKQJ4CfHorF6+EJX2xAVqswiRHzH0aYJKFnOScmsLBQmEzv7u9GI/qYEny5hXIs2w+Zg6LrkXPOo212cDKZjMf0AS/YTS/zgJ67XS7Wpb3BOypdz564OSPuBm/MPnkbakDGY2pANo2+q3hxKx6znoWqLQrQ9ZYB7WaQHdVpLZ9cPwXs+W0CMnuJu3d2HaADdIAO0AE6QAdoDfAHaBgtdUKwjUoAAAAASUVORK5CYII=" alt="" width="44" height="44"><h1 id="nombre">Resultados en vivo</h1></div>
     <div class="lang"><a id="l_es" href="?lang=es">ES</a>·<a id="l_en" href="?lang=en">EN</a></div>
   </div>
   <p class="lema" id="lema"></p>
